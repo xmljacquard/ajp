@@ -3,17 +3,17 @@
 ## Introduction ##
 
 In this implementation of RFC9535 in XSLT/XPath, 
-an output `node` (from RFC 1.1 Terminology) is modeled as a singleton map
-where the singleton map's key is the string Normalized Path location 
+an output `node` (from RFC9535 1.1 Terminology) is modeled as a singleton
+(a.k.a single-entry) map
+where the singleton map's key is the string of the Normalized Path location 
 of the node and the map's value is the associated JSON value at that location.
 
-The `nodelist` is hence the XDM sequence of singleton maps, or `node`s. 
+The resultant `nodelist` is hence the XDM sequence of singleton maps, or `node`s. 
 
 ## Declarative Amsterdam Presentation Document ##
 
 A companion document intended for the Declarative Amsterdam 2025 proceedings is available here (PDF): 
 [ajp-decl-amst-proceedings.pdf](https://xmljacquard.github.io/ajp/doc/ajp-decl-amst-proceedings.pdf).
-
 
 ## Warning on Submodules ##
 
@@ -51,7 +51,7 @@ is not currently listed in the [comparison project](https://github.com/cburgmer/
 
 ## Usage ##
 
-Whereas, in principle, the implementation should work in any XSLT3.0 processor 
+Whereas, ideally, the implementation should work in any XSLT3.0 processor 
 where an `ixml` extension is available, the current implementation is based 
 upon the `nineml` processor `coffee-sacks` ( https://github.com/nineml/nineml )
 and the Saxonica XSLT processor ( https://github.com/Saxonica/Saxon-HE ).
@@ -161,10 +161,11 @@ The `XdmValue` return from `getNodelist()` can be passed to `getArrayOfValues()`
 and `getArrayOfPaths()` to retrieve a JSON array of 
 only the values or locations (normalized paths) retrieved by the query. This is useful 
 for comparing against the test suites which show the
-expected outcomes as an array of values or an array of localizations (normalized paths).
+expected outcomes as an array of values or an array of locations (normalized paths).
 
 In addition, the method `getArrayOfNodes()` returns a JSON array of JSON objects, each object being a `node`
-where the key is the location and the value is the JSON value at that location.
+(i.e. a singleton / single-entry map)
+where the map's key is the location and the map's value is the JSON value at that location.
 
 - `AjpRunner.serializeToJson()`
 

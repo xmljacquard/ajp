@@ -88,13 +88,13 @@
         <xsl:sequence select="[ ajp:wildcardSelectorKeys#1,                 $filterSelectorTest ]" />
     </xsl:template>
 
-    <xsl:template match="logical-expr"          as="function(item(), item()?, item()?) as xs:boolean" >
+    <xsl:template match="logical-expr"          as="function(*)" >
         <xsl:apply-templates />
     </xsl:template>
 
-    <xsl:template match="logical-or-expr"       as="function(item(), item()?, item()?) as xs:boolean" >
+    <xsl:template match="logical-or-expr"       as="function(*)" >
 
-        <xsl:variable name="operands" as="(function(item(), item()?, item()?) as xs:boolean)*" >
+        <xsl:variable name="operands" as="(function(*))*" >
             <xsl:apply-templates />
         </xsl:variable>
 
@@ -103,9 +103,9 @@
                               else ajp:logicalOrExpr(?, ?, ?, $operands)" />
     </xsl:template>
 
-    <xsl:template match="logical-and-expr"      as="function(item(), item()?, item()?) as xs:boolean" >
+    <xsl:template match="logical-and-expr"      as="function(*)" >
 
-        <xsl:variable name="operands" as="(function(item(), item()?, item()?) as xs:boolean)*" >
+        <xsl:variable name="operands" as="(function(*))*" >
             <xsl:apply-templates />
         </xsl:variable>
 
@@ -114,9 +114,9 @@
                               else ajp:logicalAndExpr(?, ?, ?, $operands)" />
     </xsl:template>
 
-    <xsl:template match="paren-expr"            as="function(item(), item()?, item()?) as xs:boolean" >
+    <xsl:template match="paren-expr"            as="function(*)" >
 
-        <xsl:variable name="operand" as="function(item(), item()?, item()?) as xs:boolean" >
+        <xsl:variable name="operand" as="function(*)" >
             <xsl:apply-templates select="logical-expr"/>
         </xsl:variable>
 
@@ -126,7 +126,7 @@
                               " />
     </xsl:template>
 
-    <xsl:template match="test-expr[filter-query]"  as="function(item(), item()?, item()?) as xs:boolean" >
+    <xsl:template match="test-expr[filter-query]"  as="function(*)" >
 
         <xsl:variable name="query" as="function(item(), item()?, item()?) as map(xs:string, item()?)*" >
             <xsl:apply-templates select="filter-query"/>
@@ -141,7 +141,7 @@
                              " />
     </xsl:template>
 
-    <xsl:template match="test-expr[function-expr]" as="function(item(), item()?, item()?) as xs:boolean" >
+    <xsl:template match="test-expr[function-expr]" as="function(*)" >
 
         <xsl:variable name="function" as="function(*)*" >
             <xsl:apply-templates select="function-expr" />
@@ -150,7 +150,7 @@
         <xsl:variable name="functionName" as="xs:string"  select="function-expr/function-name"   />
         <xsl:variable name="functionType" as="element()?" select="ajp:returnType($functionName)" />
 
-        <xsl:variable name="resultToLogical" as="function(item(), item()?, item()?) as xs:boolean" >
+        <xsl:variable name="resultToLogical" as="function(*)" >
             <xsl:choose>
                 <xsl:when test="$functionType is $VALUE_TYPE" >
                     <xsl:sequence select="ajp:error('FCT', 3, 'function extension of ValueType '  ||
@@ -172,9 +172,9 @@
                               " />
     </xsl:template>
 
-    <xsl:template match="comparison-expr" as="function(item(), item()?, item()?) as xs:boolean" >
+    <xsl:template match="comparison-expr" as="function(*)" >
 
-        <xsl:variable name="operands" as="(function(item(), item()?, item()?) as item()?)*" >
+        <xsl:variable name="operands" as="(function(*))*" >
             <xsl:apply-templates select="comparable" />
         </xsl:variable>
 
@@ -183,7 +183,7 @@
         <xsl:sequence select="ajp:comparisonExpr(?, ?, ?, $operands[1], $operator, $operands[2])" />
     </xsl:template>
 
-    <xsl:template match="comparable[literal]" as="function(item(), item()?, item()?) as item()?" >
+    <xsl:template match="comparable[literal]" as="function(*)" >
         <xsl:apply-templates />
     </xsl:template>
 
@@ -195,8 +195,8 @@
         <xsl:sequence select="ajp:singularQuery(?, ?, ?, $query)" />
     </xsl:template>
 
-    <xsl:template match="comparable[function-expr]" as="function(item(), item()?, item()?) as item()?" >
-        <xsl:variable name="function" as="function(*)*" >
+    <xsl:template match="comparable[function-expr]" as="function(*)" >
+        <xsl:variable name="function" as="function(*)" >
             <xsl:apply-templates select="function-expr" />
         </xsl:variable>
 
@@ -234,7 +234,8 @@
                                                        'of value: '                || string(*/*))
                              " />
 
-        <xsl:sequence select="function($key as item(), $item as item()?, $root as item()?) { $literalValue }" />
+        <xsl:sequence select="function($key as item(), $item as item()?, $root as item()?) as item()?
+                              { $literalValue }" />
     </xsl:template>
 
     <xsl:template match="filter-query" as="function(item(), item()?, item()?) as map(xs:string, item()?)*" >
@@ -268,16 +269,19 @@
         </xsl:map-entry>
     </xsl:template>
 
-    <xsl:template match="function-expr" as="function(item(), item()?, item()?) as item()*" >
+    <xsl:template match="function-expr" as="function(*)" >
 
         <xsl:variable name="functionName"     as="xs:string"  select="function-name" />
         <xsl:variable name="numberFormalArgs" as="xs:integer" select="ajp:getExtFunc($functionName)?paramTypes
                                                                       => array:size()" />
-
         <xsl:variable name="arguments"    as="(function(item(), item()?, item()?) as item()*)*" >
-            <xsl:apply-templates select="function-argument" >
-                <xsl:with-param name="functionName" select="$functionName" />
-            </xsl:apply-templates>
+            <xsl:for-each select="function-argument" >
+                <xsl:variable name="argNumber" as="xs:integer" select="position()" />
+                <xsl:apply-templates select="." >
+                    <xsl:with-param name="functionName" select="$functionName" />
+                    <xsl:with-param name="argNumber"    select="$argNumber"    />
+                </xsl:apply-templates>
+            </xsl:for-each>
         </xsl:variable>
 
         <xsl:if test="count($arguments) ne $numberFormalArgs">
@@ -291,9 +295,14 @@
     </xsl:template>
 
     <xsl:template match="function-argument[literal]" as="function(item(), item()?, item()?) as item()*" >
-        <xsl:param    name="functionName" as="xs:string" />
+        <xsl:param name="functionName" as="xs:string"  />
+        <xsl:param name="argNumber"    as="xs:integer" />
 
-        <xsl:variable name="argumentType" as="element()" select="ajp:argumentAtPosition($functionName, position())" />
+        <xsl:variable name="argumentType" as="element()" select="ajp:argumentAtPosition($functionName, $argNumber)" />
+
+        <xsl:if test="$functionName eq 'key_search'" >
+            <xsl:message select="'ARG_NUMBER: ' || $argNumber || ' of type: ' || name($argumentType)" />
+        </xsl:if>
 
         <xsl:variable name="literal" as="function(item(), item()?, item()?) as item()?">
             <xsl:apply-templates />
@@ -310,13 +319,13 @@
                 <xsl:sequence select="$literal" />
             </xsl:when>
             <xsl:when test="$argumentType is $NODES_TYPE" >
-                <xsl:sequence select="ajp:error('FCT', 6,  'argument '     || position() ||
+                <xsl:sequence select="ajp:error('FCT', 6,  'argument '     || $argNumber    ||
                                                            ' of function ' || $functionName || '()' ||
                                                            ' must come from a query but instead is a literal value.')
                                      " />
             </xsl:when>
             <xsl:otherwise > <!-- ($argumentType is $LOGICAL_TYPE) and not($isBooleanLiteral) -->
-                <xsl:sequence select="ajp:error('FCT', 7, 'argument '        || position() ||
+                <xsl:sequence select="ajp:error('FCT', 7, 'argument '        || $argNumber    ||
                                                           ' of function '    || $functionName ||
                                                           ' must be type '   || $LOGICAL_TYPE || '.')" />
             </xsl:otherwise>
@@ -324,10 +333,13 @@
     </xsl:template>
 
     <!-- RFC9535 Section 2.4.3 Well-Typedness of Function Expressions -->
-    <xsl:template match="function-argument[filter-query]" as="function(item(), item()?, item()?) as item()*" >
-        <xsl:param name="functionName" as="xs:string" />
+    <xsl:template match="function-argument[filter-query]" as="function(item(), item()?, item()?) as item()*"
+                  name ="function-argument-filter-query">
 
-        <xsl:variable name="argumentType" as="element()" select="ajp:argumentAtPosition($functionName, position())" />
+        <xsl:param name="functionName" as="xs:string"  />
+        <xsl:param name="argNumber"    as="xs:integer" />
+
+        <xsl:variable name="argumentType" as="element()" select="ajp:argumentAtPosition($functionName, $argNumber)" />
 
         <xsl:variable name="query" as="function(item(), item()?, item()?) as map(xs:string, item()?)*" >
             <xsl:apply-templates select="filter-query"/>
@@ -340,39 +352,77 @@
                               else if ( $argumentType is $VALUE_TYPE and ajp:isSingularQuery(filter-query) )
                               then ajp:singularQuery (?, ?, ?, $query)
                               else    (: $argumentType is $VALUE_TYPE not singular :)
-                                   ajp:error('FCT', 8, 'argument '     || position()    ||
+                                   ajp:error('FCT', 8, 'argument '     || $argNumber    ||
                                                        ' of function ' || $functionName || '()' ||
                                                        ' must be a singular query.')
                              " />
     </xsl:template>
 
-    <xsl:template match="function-argument[logical-expr]" as="function(item(), item()?, item()?) as xs:boolean" >
-        <xsl:param name="functionName" as="xs:string"         />
+    <xsl:function name="ajp:isFilterQuery" as="xs:boolean" >
+        <xsl:param name="logical-expr" as="element(logical-expr)" />
 
-        <xsl:variable name="argumentType" as="element()" select="ajp:argumentAtPosition($functionName, position())" />
+        <xsl:variable name="counts" as="xs:integer*"
+                      select="(count($logical-expr/*),
+                               count($logical-expr/logical-or-expr/*),
+                               count($logical-expr/logical-or-expr/logical-and-expr/*),
+                               count($logical-expr/logical-or-expr/logical-and-expr/test-expr/*),
+                               count($logical-expr/logical-or-expr/logical-and-expr/test-expr/filter-query)
+                              )" />
 
-        <xsl:variable name="logicalExpr" as="function(item(), item()?, item()?) as xs:boolean" >
-            <xsl:apply-templates select="logical-expr"/>
-        </xsl:variable>
+        <xsl:sequence select="count($counts) eq 5
+                               and
+                              (every $count in $counts
+                               satisfies $count eq 1)" />
+    </xsl:function>
 
-        <xsl:sequence select="if      ( $argumentType is $LOGICAL_TYPE )
-                              then                             $logicalExpr
-                              else if ( $argumentType is NODES_TYPE)
-                              then ajp:nodesToLogical(?, ?, ?, $logicalExpr)
-                              else if ( $argumentType is $VALUE_TYPE )
-                              then ajp:error('FCT', 9, 'argument '     || position()    ||
-                                                       ' of function ' || $functionName || '()' ||
-                                                       ' requires a singular query argument')
-                              else ajp:error('INT', 3, 'argument '         || position()    ||
-                                                       ' of function '     || $functionName || '()' ||
-                                                       ' is unknown type ' || $argumentType)
-                             " />
+    <xsl:template match="function-argument[logical-expr]" as="function(*)" >
+        <xsl:param name="functionName" as="xs:string" />
+        <xsl:param name="argNumber"    as="xs:integer" />
+
+        <xsl:variable name="argumentType" as="element()" select="ajp:argumentAtPosition($functionName, $argNumber)" />
+
+        <!-- N.B. Treat as filter-query if ambiguous parse gave us logical-expr variant -->
+
+        <xsl:choose>
+        <xsl:when test="ajp:isFilterQuery(logical-expr)" >
+            <xsl:message select="'LOGICAL-EXPR-TO-FILTER-QUERY: '
+                                 ||
+                                 count(logical-expr/logical-or-expr/logical-and-expr/test-expr/filter-query)" />
+            <!-- N.B. We call a template that is normally expecting to have context 'function-argument' -->
+            <xsl:for-each select="logical-expr/logical-or-expr/logical-and-expr/test-expr" >
+                <xsl:call-template name="function-argument-filter-query" >
+                    <xsl:with-param name="functionName" select="$functionName" />
+                    <xsl:with-param name="argNumber"    select="$argNumber"    />
+                </xsl:call-template>
+            </xsl:for-each>
+        </xsl:when>
+        <xsl:otherwise>
+
+            <xsl:variable name="logicalExpr" as="function(item(), item()?, item()?) as xs:boolean" >
+                <xsl:apply-templates select="logical-expr"/>
+            </xsl:variable>
+
+            <xsl:sequence select="if      ( $argumentType is $LOGICAL_TYPE )
+                                  then                             $logicalExpr
+                                  else if ( $argumentType is $NODES_TYPE)
+                                  then ajp:nodesToLogical(?, ?, ?, $logicalExpr)
+                                  else if ( $argumentType is $VALUE_TYPE )
+                                  then ajp:error('FCT', 9, 'argument '     || $argNumber    ||
+                                                           ' of function ' || $functionName || '()' ||
+                                                           ' requires a singular query argument')
+                                  else ajp:error('INT', 3, 'argument '         || $argNumber    ||
+                                                           ' of function '     || $functionName || '()' ||
+                                                           ' is unknown type ' || $argumentType)
+                                 " />
+        </xsl:otherwise>
+        </xsl:choose>
     </xsl:template>
 
     <xsl:template match="function-argument[function-expr]" as="function(item(), item()?, item()?) as item()*" >
         <xsl:param name="functionName" as="xs:string"         />
+        <xsl:param name="argNumber"    as="xs:integer" />
 
-        <xsl:variable name="argumentType" as="element()" select="ajp:argumentAtPosition($functionName, position())" />
+        <xsl:variable name="argumentType" as="element()" select="ajp:argumentAtPosition($functionName, $argNumber)" />
         <xsl:variable name="calledFunc"   as="xs:string" select="function-expr/function-name" />
 
         <xsl:variable name="functionExpr" as="function(item(), item()?, item()?) as item()*" >
@@ -385,7 +435,7 @@
                                         and
                                         $NODES_TYPE   is ajp:returnType($calledFunc) )
                               then ajp:nodesToLogical(?, ?, ?, $functionExpr)
-                              else ajp:error('FCT', 10,  'argument '             || position()    ||
+                              else ajp:error('FCT', 10,  'argument '             || $argNumber    ||
                                                          ' of function '         || $functionName || '()' ||
                                                          ' requires type '       || $argumentType ||
                                                          ' but called function ' || $calledFunc   || '()' ||

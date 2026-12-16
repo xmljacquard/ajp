@@ -25,18 +25,33 @@
          limitations under the License.
     -->
 
+    <xsl:variable name="isJavascript" as="xs:boolean" static="yes"
+                  select="system-property('xsl:product-name') eq 'SaxonJS'" />
+    <xsl:variable name="isJava"       as="xs:boolean" static="yes"
+                  select="system-property('xsl:product-name') eq 'SAXON'" />
+
     <xsl:include href="get-segments.xslt"   />
     <xsl:include href="apply-segments.xslt" />
 
     <xsl:variable name="namespace_element" as="element()" >
         <ajp:namespace/>
     </xsl:variable>
+
     <xsl:variable name="ajp:NAMESPACE" as="xs:anyURI" select="namespace-uri($namespace_element)" />
+
+    <xsl:variable name="jwixmlError" as="xs:QName" select="QName('http://www.w3.org/2005/xqt-errors', 'FOIX0002')" />
 
     <xsl:function name="ajp:getSegments" as="map( xs:string, array(function(*))+ )*" >
         <xsl:param name="jsonpathQuery" as="xs:string" />
 
-        <xsl:apply-templates select="ajp:getAST($jsonpathQuery)" />
+        <xsl:variable name="ast" as="document-node()" select="ajp:getAST($jsonpathQuery)" />
+
+        <!-- N.B. Whereas nineml seems to raise an XPath error, jwixml does not, so need to raise explicitly. -->
+        <xsl:if test="not($ast/jsonpath-query)" use-when="$isJavascript">
+            <xsl:sequence select="error($jwixmlError, 'Failure to parse jsonpath query: ' || $ast/*/text())" />
+        </xsl:if>
+
+        <xsl:apply-templates select="$ast" />
     </xsl:function>
 
     <!-- RFC9535 2.1.2.  Semantics -->
@@ -56,7 +71,7 @@
     </xsl:function>
 
     <!-- Produces the XML-version AST, the same as used by ajp:getSegments().  For debugging or reporting -->
-    <xsl:function name="ajp:getAST"     as="document-node()" >
+    <xsl:function name="ajp:getAST"     as="document-node()" visibility="public">
         <xsl:param name="jsonpathQuery" as="xs:string" />
 
         <xsl:sequence select="$ajp:parser($jsonpathQuery)" />
@@ -138,18 +153,27 @@
                               else ajp:ixmlErrorSummary($error_code, $error_description)" />
     </xsl:function>
 
-    <xsl:function name="ajp:ixmlErrorSummary" as="xs:string" >
+    <xsl:function name="ajp:ixmlErrorSummary" as="xs:string" use-when="$isJava">
         <xsl:param name="error_code"          as="xs:QName"  />
         <xsl:param name="error_description"   as="xs:string" />
 
+        <xsl:message select="'ixmlErrorSummary: ' || $error_description" />
+
         <!-- convert the string $error_description to XML in order to retrieve the values for the message -->
         <xsl:variable name="fail" as="element()"
-                      select="($error_description => ajp:escape() => parse-xml())/failed" />
+                      select="($error_description => parse-xml())/failed" />
 
         <xsl:sequence select="'Parsing error in query line '          || $fail/line       ||
                               ' column '                              || $fail/column     ||
                               ' unexpected character: '      || $APOS || $fail/unexpected || $APOS || '.'
                              " />
+    </xsl:function>
+
+    <xsl:function name="ajp:ixmlErrorSummary" as="xs:string" use-when="$isJavascript">
+        <xsl:param name="error_code"          as="xs:QName"  />
+        <xsl:param name="error_description"   as="xs:string" />
+
+        <xsl:sequence select="$error_description" />
     </xsl:function>
 
 </xsl:stylesheet>

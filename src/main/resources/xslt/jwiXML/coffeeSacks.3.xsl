@@ -15,12 +15,10 @@
    -->
    
    <!--Defaulting function: cs:load-grammar-->
-   <xsl:function name="cs:load-grammar"
-                 as="function(xs:string) as item()"
-                 visibility="public">
+   <xsl:function name="cs:load-grammar" as="function(xs:string) as item()" visibility="public">
       <xsl:param name="uri" as="xs:string"/>
-      <xsl:variable name="options" as="map(*)" select="map {}"/>
-      <xsl:sequence select="cs:load-grammar($uri,$options)"/>
+
+      <xsl:sequence select="cs:load-grammar($uri, map { 'fail-on-error' : true() })"/>
    </xsl:function>
 
    <xsl:function name="cs:load-grammar" as="function(xs:string, map(*)) as item()" visibility="public">
@@ -33,7 +31,8 @@
                     select="jwL:compileGrammar($grammarSource, $options)"/>
       <xsl:sequence select="function ($input as xs:string) as item()
                             {
-                                let    $result := jwL:parse( $grammar, $input, map {'justOne': false()} )
+                                let    $result := jwL:parse( $grammar, $input, map {'justOne'       : false(),
+                                                                                    'fail-on-error' : true()} )
                                 return $result?tree
                             }"/>
    </xsl:function>

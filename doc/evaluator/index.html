@@ -4,7 +4,7 @@
 <!-- Egregiously inspired by Martin Honnen's work on xslt3fiddle and associated.
      Thanking Martin for his important support of XSLT over the years in stackoverflow, github and others.
 
-     https://github.com/martin-honnen/martin-honnen.github.io/tree/master/xpath31fiddle
+     https://github.com/martin-honnen/martin-honnen.github.io/tree/master/xslt3fiddle
   -->
 
 <!--
@@ -37,47 +37,59 @@
     <header>
         <h1>JSONPATH Evaluator using ixml (jωiXML) and XSLT (SaxonJS-2.7)</h1>
         <p>
-        <input type="button" id="evaluate" value="evaluate"
+        <input type="button" id="evaluate" value="Evaluate"
                onclick='let query    = queryEditor   .getValue();
                         let queryArg = queryArgEditor.getValue();
-                        let options  = { stylesheetLocation: "xslt/ajp.sef.json",
-                                         initialFunction:    "Q{http://xmljacquard.org/ajp}evaluateToArray",
-                                         functionParams:     [ query, queryArg ],
+                        try {
+                            let options  = {
+                                             stylesheetLocation: "xslt/ajp.sef.json",
+                                             initialFunction:    "Q{http://xmljacquard.org/ajp}evaluateToArray",
+                                             functionParams:     [ query, queryArg ],
+                                             destination:        "raw"
+                                           };
+                            let output = SaxonJS.transform(options);
+                            resultEditor.session.setMode("ace/mode/json");
+                            resultEditor.setValue(JSON.stringify(output.principalResult, null, 2));
+                            resultEditor.container.style.color = "black";
+                        } catch (e) {
+                            resultEditor.session.setMode("ace/mode/text");
+                            resultEditor.setValue(e.message);
+                            resultEditor.container.style.color = "red";
+                        }
+                       '
+        />
+        <input type="button" id="ast" value="Get AST"
+               onclick='let query    = queryEditor   .getValue();
+                        let options  = {
+                                         stylesheetLocation: "xslt/ajp.sef.json",
+                                         initialFunction:    "Q{http://xmljacquard.org/ajp}getAstString",
+                                         functionParams:     [ query ],
                                          destination:        "raw"
                                        };
                         let output = SaxonJS.transform(options);
-                        resultEditor.setValue(JSON.stringify(output.principalResult, null, 2))
-                        '
+                        resultEditor.session.setMode("ace/mode/xml");
+                        resultEditor.setValue(output.principalResult);
+                        resultEditor.container.style.color = "black";
+                       '
         />
     </header>
     <div class="view-container" >
-        <main role="main" id="main" class="pb-3 view-container">
+        <main role="main" id="main" class="view-container">
             <section class="query-row">
-                <label for="query-editor" class="large-label">Query</label>
-                <p>
-                <div id="query-editor" class="editor query-lines"></div>
-                <!--
-                <textarea id="query" rows="1" cols="50" class="ace_text-input" ></textarea>
-                -->
+                <label for="query-editor-textarea" class="center large-label">Query</label>
+                <div id="query-editor" class="editor"></div>
             </section>
             <p>
             <section class="grid-row">
-                <label for="query-arg-editor" class="large-label">Query Arg</label>
-                <p>
+                <label for="query-arg-editor-textarea" class="center large-label">Query Arg</label>
                 <div id="query-arg-editor" class="editor"></div>
-                <!--
-                <textarea id="query_arg" rows="10" cols="50" class="ace_text-input" ></textarea>
-                -->
             </section>
             <p>
             <section class="grid-row">
-                <label for="result-editor" class="large-label">Result</label>
-                <p>
+                <label for="result-editor-textarea" class="center large-label">Result</label>
                 <div id="result-editor" class="editor"></div>
-                <!--
-                <textarea id="result" rows="10" cols="50"></textarea>
-                -->
             </section>
+            <p>
         </main>
     </div>
 

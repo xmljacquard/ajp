@@ -78,11 +78,6 @@
                              " />
     </xsl:function>
 
-    <xsl:variable name="isJavascript" as="xs:boolean" static="yes"
-                  select="system-property('xsl:product-name') eq 'SaxonJS'" />
-    <xsl:variable name="isJava"       as="xs:boolean" static="yes"
-                  select="system-property('xsl:product-name') eq 'SAXON'" />
-
     <xsl:variable name="BS" as="xs:string" select="codepoints-to-string(8)"  use-when="$isJava"/>
     <xsl:variable name="FF" as="xs:string" select="codepoints-to-string(12)" use-when="$isJava"/>
 

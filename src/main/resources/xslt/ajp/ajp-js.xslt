@@ -1,6 +1,7 @@
 <xsl:stylesheet
-        xmlns:xs    = "http://www.w3.org/2001/XMLSchema"
+        xmlns:xs  = "http://www.w3.org/2001/XMLSchema"
         xmlns:xsl = "http://www.w3.org/1999/XSL/Transform"
+        xmlns:err = "http://www.w3.org/2005/xqt-errors"
 
         xmlns:ajp = "http://xmljacquard.org/ajp"
         xmlns:cs  = "http://nineml.com/ns/coffeesacks"
@@ -37,7 +38,14 @@
 
         <xsl:variable name="processor" as="function(*)" select="ajp:getProcessor($jsonpathQuery)" />
 
-        <xsl:variable name="root" as="item()?" select="parse-json($rootString)" />
+        <xsl:variable name="root" as="item()?">
+            <xsl:try>
+                <xsl:sequence select="parse-json($rootString)" />
+                <xsl:catch>
+                    <xsl:sequence select="error((), 'Error parsing json query argument: ' || $err:description)" />
+                </xsl:catch>
+            </xsl:try>
+        </xsl:variable>
 
         <xsl:sequence select="$processor($root)" />
     </xsl:function>
@@ -47,6 +55,13 @@
         <xsl:param name="rootString"    as="xs:string" />
 
         <xsl:sequence select="array { ajp:evaluate($jsonpathQuery, $rootString) }" />
+    </xsl:function>
+
+    <xsl:function name="ajp:getAstString" as="xs:string" visibility="public">
+        <xsl:param name="jsonpathQuery" as="xs:string" />
+
+        <xsl:sequence select="ajp:getAST($jsonpathQuery) => serialize(map { 'method' : 'xml',
+                                                                            'indent' : true()})" />
     </xsl:function>
 
     <xsl:function name="ajp:getType" as="xs:string" >
