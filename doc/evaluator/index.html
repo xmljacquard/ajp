@@ -33,64 +33,72 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.36.2/mode-json.js"></script>
 </head>
 
-<body class="container" >
-    <header>
-        <h1>JSONPATH Evaluator using ixml (jωiXML) and XSLT (SaxonJS-2.7)</h1>
+<body class="app" >
+    <header class="app-header">
+        <h1 class="app-title">JSONPATH Evaluator using ixml (jωiXML) and XSLT (SaxonJS-2.7)</h1>
         <p>
-        <input type="button" id="evaluate" value="Evaluate"
-               onclick='let query    = queryEditor   .getValue();
-                        let queryArg = queryArgEditor.getValue();
-                        try {
+        <div class="header-buttons">
+            <input type="button" id="evaluate" value="Evaluate"
+                   onclick='let query    = queryEditor   .getValue();
+                            let queryArg = queryArgEditor.getValue();
+                            try {
+                                let options  = {
+                                                 stylesheetLocation: "xslt/ajp.sef.json",
+                                                 initialFunction:    "Q{http://xmljacquard.org/ajp}evaluateToArray",
+                                                 functionParams:     [ query, queryArg ],
+                                                 destination:        "raw"
+                                               };
+                                let output = SaxonJS.transform(options);
+                                resultEditor.session.setMode("ace/mode/json");
+                                resultEditor.setValue(JSON.stringify(output.principalResult, null, 2));
+                                resultEditor.container.style.color = "black";
+                            } catch (e) {
+                                resultEditor.session.setMode("ace/mode/text");
+                                resultEditor.setValue(e.message);
+                                resultEditor.container.style.color = "red";
+                            }
+                           '
+            />
+            <input type="button" id="ast" value="Get AST"
+                   onclick='let query    = queryEditor   .getValue();
                             let options  = {
                                              stylesheetLocation: "xslt/ajp.sef.json",
-                                             initialFunction:    "Q{http://xmljacquard.org/ajp}evaluateToArray",
-                                             functionParams:     [ query, queryArg ],
+                                             initialFunction:    "Q{http://xmljacquard.org/ajp}getAstString",
+                                             functionParams:     [ query ],
                                              destination:        "raw"
                                            };
                             let output = SaxonJS.transform(options);
-                            resultEditor.session.setMode("ace/mode/json");
-                            resultEditor.setValue(JSON.stringify(output.principalResult, null, 2));
+                            resultEditor.session.setMode("ace/mode/xml");
+                            resultEditor.setValue(output.principalResult);
                             resultEditor.container.style.color = "black";
-                        } catch (e) {
-                            resultEditor.session.setMode("ace/mode/text");
-                            resultEditor.setValue(e.message);
-                            resultEditor.container.style.color = "red";
-                        }
-                       '
-        />
-        <input type="button" id="ast" value="Get AST"
-               onclick='let query    = queryEditor   .getValue();
-                        let options  = {
-                                         stylesheetLocation: "xslt/ajp.sef.json",
-                                         initialFunction:    "Q{http://xmljacquard.org/ajp}getAstString",
-                                         functionParams:     [ query ],
-                                         destination:        "raw"
-                                       };
-                        let output = SaxonJS.transform(options);
-                        resultEditor.session.setMode("ace/mode/xml");
-                        resultEditor.setValue(output.principalResult);
-                        resultEditor.container.style.color = "black";
-                       '
-        />
+                           '
+            />
+        </div>
     </header>
-    <div class="view-container" >
-        <main role="main" id="main" class="view-container">
+    <div class="app-body" >
+
+        <main role="main" id="main" class="left-pane">
             <section class="query-row">
-                <label for="query-editor-textarea" class="center large-label">Query</label>
+                <label for="query-editor-textarea" class="center">Query</label>
                 <div id="query-editor" class="editor"></div>
             </section>
-            <p>
             <section class="grid-row">
                 <label for="query-arg-editor-textarea" class="center large-label">Query Arg</label>
                 <div id="query-arg-editor" class="editor"></div>
             </section>
-            <p>
             <section class="grid-row">
                 <label for="result-editor-textarea" class="center large-label">Result</label>
                 <div id="result-editor" class="editor"></div>
             </section>
-            <p>
         </main>
+
+        <aside class="right-pane">
+            <div class="list">
+                <div class="grid">
+
+                </div>
+            </div>
+        </aside>
     </div>
 
     <!--

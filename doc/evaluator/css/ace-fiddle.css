@@ -1,23 +1,114 @@
-/* Copied from Martin Honnen's xslt3fiddle implementation.
+/* Partially adapted from Martin Honnen's xslt3fiddle implementation.
  *
  * https://github.com/martin-honnen/martin-honnen.github.io/blob/master/xslt3fiddle/css/ace-fiddle.css
  */
 
- hello {
-   outline: 2px solid red;
- }
-
 html, body {
     margin: 0;
     height: 100%;
-    width: 90%;
-    overflow: hidden;
+    width: 100%;
+}
+
+/* Page: header on top, body fills the remaining viewport height */
+.app {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100vh;
+}
+
+.app-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;   /* equal side columns keep the middle one centered */
+    align-items: center;
+    padding: 8px 16px;
+    border-bottom: 1px solid #ccc;
+    background: #fafafa;
+}
+
+/* For the H1 element with the app title */
+.app-title {
+    margin: 0;
+    font-size: 20px;
+    grid-column: 1 / -1;   /* span all columns, from the leftmost grid line to rightmost  */
+    grid-row: 1;           /* first line in the grid */
+    text-align: center;    /* centre the text across the full width */
 }
 
 .center {
     text-align: center;
     display: block;
     width: 100%;
+}
+
+.header-buttons {
+    grid-column: 2;
+    display: flex;
+    gap: 8px;
+}
+
+/* Body: two columns. minmax(0, 1fr) stops wide content from forcing a column wider */
+.app-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 0;               /* lets the children scroll instead of growing the page */
+}
+
+/* Left: three editor panels stacked, sharing the height equally */
+.left-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+    min-height: 0;
+    min-width: 0;
+    border-right: 1px solid #ccc;
+}
+
+/* Each editor section: label on top, editor fills the rest of the panel */
+.left-pane > section {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+    border: solid 2px;
+    background-color: lightgreen;
+}
+
+.left-pane > section > label {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 4px 0;
+}
+
+.left-pane > .query-row {
+    flex: 0 0 auto;
+}
+
+.query-row #query-editor {
+    height: 5lh;
+    flex: 0 0 auto;
+}
+
+.editor {
+    flex: 1 1 0;
+    min-height: 0;               /* lets the editor shrink to its panel */
+    position: relative;          /* Ace positions its content inside this box */
+    border: 1px solid #ccc;
+}
+
+/* Right: the list fills the full height of the right column */
+.right-pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    padding: 12px;
+}
+
+.right-pane .list {
+    flex: 1 1 0;
+    height: auto;                /* overrides the fixed height used earlier */
+    min-height: 0;
 }
 
 .textarea {
@@ -28,84 +119,8 @@ html, body {
     box-sizing: border-box;
 }
 
-.container {
-    width: 50%;
-    height: 90%;
-    display: flex;
-    flex-direction: column;
-    /* background-color: lightgreen; */
-}
 
-.view-container {
-    display: flex;
-    flex-grow: 1;
-    flex-basis: 100%;
-    flex-direction: column;
-}
 
-.query-row {
-    height: 5lh;
-    border: solid 2px;
-}
 
-.grid-row {
-    display: flex;
-    flex-flow: row wrap;
-    justify-content: flex-start;
-    flex-basis: 45%;
-    border: solid 2px;
-    /* height: 50%; */
-    /*background-color: lightgreen;*/
-}
 
-.button-bar {
-    align-items: center;
-    flex-basis: auto;
-    justify-content: space-around;
-}
 
-.button-bar h2 {
-    margin: 0.3em 0;
-}
-
-.grid-item {
-    flex-grow: 1;
-    flex-basis: 50%;
-    height: 100%;
-    position: relative;
-    /*background-color: lightyellow;*/
-    /*border: 1px solid red;*/
-}
-
-#current-result-frame {
-    width: 100%;
-    height: 100%;
-}
-
-.editor {
-    position: relative;
-    width: 100%;
-    height: 100%;
-}
-
-#load-input, #load-xslt, #save-result {
-    position: absolute;
-    right: 9px;
-    bottom: 9px;
-    opacity: 0.3;
-    z-index: 100;
-}
-
-#save-result {
-    display: inline-block;
-    border-width: 2px;
-    border-style: outset;
-    border-color: rgb(118,118,118);
-    padding: 2px;
-    color: black;
-    text-decoration: none;
-}
-
-#load-input-file, #load-xslt-file {
-    display: none;
-}
