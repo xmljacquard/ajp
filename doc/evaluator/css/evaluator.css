@@ -103,12 +103,77 @@ html, body {
     min-height: 0;
     min-width: 0;
     padding: 12px;
+    overflow: auto;
 }
 
 .right-pane .list {
     flex: 1 1 0;
     height: auto;                /* overrides the fixed height used earlier */
     min-height: 0;
+    border: 2px solid;
+}
+
+.list {
+    height: 300px;               /* fixed height, so the list scrolls vertically */
+    overflow: auto;              /* both directions: the header and body scroll together */
+    border: 2px solid #ccc;
+    font-family: system-ui, sans-serif;
+    font-size: 14px;
+}
+
+.grid {
+    display:               grid;
+    /* column 1: as wide as its widest number
+       column 2: as wide as its longest string, capped at 40ch so it wraps
+       column 3: as wide as its widest JSON line, but able to shrink */
+    grid-template-columns: max-content fit-content(40ch) minmax(max-content, 1fr);
+    width:                 max-content;  /* grow to fit the widest JSON line */
+    min-width:             100%;  /* still fills the pane when content is narrow */
+    border-top:            2px solid #999;
+    border-left:           2px solid #999;
+}
+
+/* JSON cells: keep formatting, but no per-cell scrollbar */
+.grid pre {
+    white-space: pre;       /* preserve line breaks and indentation */
+    overflow: visible;      /* no cell-level scrolling */
+    margin: 0;
+}
+
+.grid > * {
+    border-right: 2px solid #999;
+    border-bottom: 2px solid #999;
+    padding: 4px 6px;
+    box-sizing: border-box;
+}
+
+.th,
+.td {
+    min-width: 0;                /* allows cells to shrink below their content */
+    line-height: 1.4;
+    overflow-wrap: anywhere;     /* wraps long unbroken strings in column 2 */
+}
+
+.th {
+    position: sticky;            /* header stays visible while scrolling down */
+    top: 0;
+    z-index: 1;
+    background-color: lightgreen;
+    font-weight: 600;
+    border-bottom: 2px solid #ccc;
+}
+
+.num {
+  text-align: right;           /* right-align the incremental numbers */
+  background-color: lightgreen;
+}
+
+.json {
+  margin: 0;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13px;
+  white-space: pre;            /* keep JSON formatting and line breaks */
+  overflow-x: auto;            /* scroll sideways inside the cell if too wide */
 }
 
 .textarea {
@@ -118,9 +183,4 @@ html, body {
 * {
     box-sizing: border-box;
 }
-
-
-
-
-
 

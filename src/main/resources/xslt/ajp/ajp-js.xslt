@@ -8,7 +8,7 @@
 
         version="3.0" >
 
-    <!-- ajp - A JSONPATH Processor - an XSLT stylesheet for Saxon-JS using ixml (jwixml) to implements RFC9535 -->
+    <!-- ajp - A JSONPATH Processor - an XSLT stylesheet for Saxon-JS using ixml (jwixml) to implement RFC9535 -->
 
     <!-- Copyright 2025-2026 xmljacquard.org
 
@@ -28,11 +28,12 @@
     <xsl:include href="../jwiXML/coffeeSacks.3.xsl"      />
     <xsl:include href="../jwiXML/jwiXML.processor.3.xsl" />
     <xsl:include href="ajp-common.xslt"                  />
+    <xsl:include href="nodelist-display.xslt"            />
 
     <xsl:variable name="ajp:parser" as="function(*)"
                   select="cs:load-grammar(resolve-uri('jsonpath.ixml'))"  />
 
-    <xsl:function name="ajp:evaluate" as="map(xs:string, item()?)*" visibility="public">
+    <xsl:template name="ajp:evaluate" as="map(xs:string, item()?)*" visibility="public">
         <xsl:param name="jsonpathQuery" as="xs:string" />
         <xsl:param name="rootString"    as="xs:string" />
 
@@ -48,14 +49,39 @@
         </xsl:variable>
 
         <xsl:sequence select="$processor($root)" />
-    </xsl:function>
+    </xsl:template>
 
-    <xsl:function name="ajp:evaluateToArray" as="array(map(xs:string, item()?))" visibility="public">
+    <xsl:template name="ajp:evaluateToArray" as="array(map(xs:string, item()?))" visibility="public">
         <xsl:param name="jsonpathQuery" as="xs:string" />
         <xsl:param name="rootString"    as="xs:string" />
 
-        <xsl:sequence select="array { ajp:evaluate($jsonpathQuery, $rootString) }" />
-    </xsl:function>
+        <xsl:variable name="nodelistSequence" as="map(xs:string, item()?)*">
+            <xsl:call-template name="ajp:evaluate">
+                <xsl:with-param name="jsonpathQuery" select="$jsonpathQuery" />
+                <xsl:with-param name="rootString"    select="$rootString"    />
+            </xsl:call-template>
+        </xsl:variable>
+
+        <xsl:sequence select="array { $nodelistSequence }" />
+    </xsl:template>
+
+    <xsl:template name="ajp:evaluateToArrayAndDisplay" as="array(map(xs:string, item()?))" visibility="public">
+        <xsl:param name="jsonpathQuery" as="xs:string" />
+        <xsl:param name="rootString"    as="xs:string" />
+
+        <xsl:variable name="nodelistArray" as="array(map(xs:string, item()?))" >
+            <xsl:call-template name="ajp:evaluateToArray">
+                <xsl:with-param name="jsonpathQuery" select="$jsonpathQuery" />
+                <xsl:with-param name="rootString"    select="$rootString"    />
+            </xsl:call-template>
+        </xsl:variable>
+
+        <xsl:call-template name="displayNodelist">
+            <xsl:with-param name="nodelistArray" select="$nodelistArray" />
+        </xsl:call-template>
+
+        <xsl:sequence select="$nodelistArray" />
+    </xsl:template>
 
     <xsl:function name="ajp:getAstString" as="xs:string" visibility="public">
         <xsl:param name="jsonpathQuery" as="xs:string" />

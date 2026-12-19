@@ -20,7 +20,7 @@
 
     <title>JSONPATH Evaluator using ixml (jωiXML) and XSLT (SaxonJS-2.7)</title>
 
-    <link rel="stylesheet" href="css/ace-fiddle.css"       />
+    <link rel="stylesheet" href="css/evaluator.css"       />
     <link rel="icon"       href="favicon.png" sizes="32x32"/>
 
     <script src="SaxonJS-2.7/SaxonJS2.rt.js" type="text/javascript" language="JavaScript"></script>
@@ -38,41 +38,8 @@
         <h1 class="app-title">JSONPATH Evaluator using ixml (jωiXML) and XSLT (SaxonJS-2.7)</h1>
         <p>
         <div class="header-buttons">
-            <input type="button" id="evaluate" value="Evaluate"
-                   onclick='let query    = queryEditor   .getValue();
-                            let queryArg = queryArgEditor.getValue();
-                            try {
-                                let options  = {
-                                                 stylesheetLocation: "xslt/ajp.sef.json",
-                                                 initialFunction:    "Q{http://xmljacquard.org/ajp}evaluateToArray",
-                                                 functionParams:     [ query, queryArg ],
-                                                 destination:        "raw"
-                                               };
-                                let output = SaxonJS.transform(options);
-                                resultEditor.session.setMode("ace/mode/json");
-                                resultEditor.setValue(JSON.stringify(output.principalResult, null, 2));
-                                resultEditor.container.style.color = "black";
-                            } catch (e) {
-                                resultEditor.session.setMode("ace/mode/text");
-                                resultEditor.setValue(e.message);
-                                resultEditor.container.style.color = "red";
-                            }
-                           '
-            />
-            <input type="button" id="ast" value="Get AST"
-                   onclick='let query    = queryEditor   .getValue();
-                            let options  = {
-                                             stylesheetLocation: "xslt/ajp.sef.json",
-                                             initialFunction:    "Q{http://xmljacquard.org/ajp}getAstString",
-                                             functionParams:     [ query ],
-                                             destination:        "raw"
-                                           };
-                            let output = SaxonJS.transform(options);
-                            resultEditor.session.setMode("ace/mode/xml");
-                            resultEditor.setValue(output.principalResult);
-                            resultEditor.container.style.color = "black";
-                           '
-            />
+            <input type="button" id="evaluate" value="Evaluate"/>
+            <input type="button" id="ast"      value="Get AST"/>
         </div>
     </header>
     <div class="app-body" >
@@ -93,10 +60,30 @@
         </main>
 
         <aside class="right-pane">
-            <div class="list">
-                <div class="grid">
+            <div id="list" class="list">
+                <!-- DUMMY INFORMATION; REMOVE BEFORE TAKEOFF -->
+                <!--
+                <div id="nodelist" class="grid">
+                    <div class="th">#</div>
+                    <div class="th">Name</div>
+                    <div class="th">Data</div>
 
+                    <div class="td num">1</div>
+                    <div class="td">Alice Johnson</div>
+                    <div class="td">
+                        <pre class="json">{
+                           "role": "Senior Engineer",
+                           "location": "Berlin",
+                           "skills": ["Kubernetes", "Terraform", "Go"],
+                           "notes": "A longer line that may be wider than the viewport and will scroll sideways."
+                         }</pre>
+                    </div>
+                    <div class="td num">2</div>
+                    <div class="td">Ben Okafor</div>
+                    <div class="td"><pre class="json">{ "active": true }</pre></div>
                 </div>
+                -->
+                <!-- DUMMY INFORMAION; REMOVE BEFORE TAKEOFF -->
             </div>
         </aside>
     </div>
@@ -107,6 +94,7 @@
     <script src="js/transform.js"></script>
     -->
     <script src="js/ace-editors-init.js"></script>
+    <script src="js/buttons.js"></script>
     <!--
     <script src="js/event-listeners-init.js"></script>
     <script src="js/init-examples.js"></script>
